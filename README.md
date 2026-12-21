@@ -3,7 +3,7 @@ A simple tic tac toe game against a bot, nothing special
 
 ## Screen shot
 
-
+<img width="426" height="449" alt="Screenshot 2026-12-21 143058" src="https://github.com/user-attachments/assets/81743cc7-2be9-43a1-97fc-041c219fe64d" />
 
 ## How to run:
 Pick one of the methods
