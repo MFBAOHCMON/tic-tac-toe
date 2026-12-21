@@ -1,0 +1,465 @@
+<DOCTYPE html>
+<html>
+<head>
+ <meta charset='UTF-8'>
+ <meta name='viewport' content='width=device-width, initial-scale=1.0'>
+ <title>TIC TAC TOE</title>
+ <style>
+  body {
+   overflow:hidden;
+   margin: 0;
+   background: #0f0f1a;
+   font-family: 'Trebuchet MS', Verdana, sans-serif;
+   color: #fff;
+   min-height: 100vh;
+   display: flex;
+   flex-direction: column;
+   align-items: center;
+  }
+  .top {
+   margin-top: 26px;
+   text-align: center;
+  }
+  h1 {
+   font-size: 34px;
+   margin: 0;
+   letter-spacing: 3px;
+   color: #ffe600;
+   text-shadow: 3px 3px 0 #ff2d95;
+  }
+  .sub {
+   margin: 6px 0 0 0;
+   font-size: 13px;
+   color: #9aa0ff;
+   letter-spacing: 1px;
+  }
+  .score {
+   display: flex;
+   gap: 10px;
+   margin-top: 18px;
+  }
+  .score div {
+   background: #1c1c33;
+   border: 2px solid #2e2e5c;
+   border-radius: 10px;
+   padding: 8px 14px;
+   text-align: center;
+   min-width: 74px;
+  }
+  .score small {
+   font-size: 11px;
+   color: #9aa0ff;
+  }
+  .score b {
+   display: block;
+   font-size: 22px;
+   margin-top: 2px;
+  }
+  #youScore {
+   color: #00e5ff;
+  }
+  #botScore {
+   color: #ff2d95;
+  }
+  #tieScore {
+   color: #ffe600;
+  }
+  .status {
+   margin-top: 16px;
+   background: #1c1c33;
+   border: 2px solid #2e2e5c;
+   padding: 8px 16px;
+   border-radius: 999px;
+   font-size: 15px;
+  }
+  .board {
+   display: grid;
+   grid-template-columns: repeat(3, 1fr);
+   gap: 10px;
+   margin-top: 18px;
+   width: 310px;
+   max-width: 88vw;
+   background: #1c1c33;
+   padding: 12px;
+   border-radius: 16px;
+   border: 3px solid #2e2e5c;
+   box-shadow: 0 0 0 3px #0f0f1a, 0 0 28px rgba(255,45,149,.35);
+  }
+  .cell {
+   aspect-ratio: 1;
+   background: #0f0f1a;
+   border: 2px solid #2e2e5c;
+   border-radius: 10px;
+   font-size: 46px;
+   font-weight: 900;
+   cursor: pointer;
+   color: #fff;
+   font-family: inherit;
+  }
+  .cell:hover {
+   border-color: #00e5ff;
+  }
+  .cell:disabled {
+   cursor: default;
+   opacity: 1;
+  }
+  .cell.x {
+   color: #00e5ff;
+   text-shadow: 0 0 12px rgba(0,229,255,.8);
+  }
+  .cell.o {
+   color: #ff2d95;
+   text-shadow: 0 0 12px rgba(255,45,149,.8);
+  }
+  .cell.win {
+   background: #ffe600;
+   color: #0f0f1a;
+   border-color: #ffe600;
+  }
+  .btns {
+   display: flex;
+   gap: 10px;
+   margin-top: 18px;
+  }
+  button {
+   font-family: inherit;
+   cursor: pointer;
+  }
+  .resetBtn {
+   background: #ffe600;
+   border: none;
+   padding: 11px 20px;
+   border-radius: 999px;
+   font-weight: 900;
+   font-size: 15px;
+   color: #0f0f1a;
+  }
+  .modeBtn {
+   background: transparent;
+   border: 2px solid #2e2e5c;
+   color: #fff;
+   padding: 11px 14px;
+   border-radius: 999px;
+   font-size: 14px;
+  }
+  .modeBtn.on {
+   background: #ff2d95;
+   border-color: #ff2d95;
+  }
+  .diff {
+   margin-top: 12px;
+   display: flex;
+   gap: 8px;
+   align-items: center;
+   font-size: 13px;
+   color: #9aa0ff;
+  }
+  .diff button {
+   background: #1c1c33;
+   border: 2px solid #2e2e5c;
+   color: #fff;
+   padding: 6px 12px;
+   border-radius: 999px;
+   font-size: 13px;
+  }
+  .diff button.on {
+   background: #00e5ff;
+   color: #0f0f1a;
+   border-color: #00e5ff;
+   font-weight: 900;
+  }
+ </style>
+</head>
+<body>
+ <div class='top'>
+  <h1>TIC TAC TOE</h1>
+  <p class='sub'>YOU VS THE MACHINE • FIRST TO WIN</p>
+ </div>
+ <div class='score'>
+  <div><small>YOU (X)</small><b id='youScore'>0</b></div>
+  <div><small>TIES</small><b id='tieScore'>0</b></div>
+  <div><small>BOT (O)</small><b id='botScore'>0</b></div>
+ </div>
+ <div class='status' id='status'>your move, X</div>
+ <div class='board' id='board'></div>
+ <div class='btns'>
+  <button class='resetBtn' id='resetBtn'>NEW GAME</button>
+  <button class='modeBtn' id='modeBtn'>BOT STARTS: OFF</button>
+ </div>
+ <div class='diff'>
+  <span>DIFFICULTY:</span>
+  <button id='easyBtn'>easy</button>
+  <button id='hardBtn' class='on'>hard</button>
+ </div>
+ <div id='extraBox'>
+ <script>
+  let board = ['','','','','','','','','']
+  let over = false
+  let you = 0
+  let bot = 0
+  let ties = 0
+  let botStarts = false
+  let hard = true
+  let boardEl = document.getElementById('board')
+  let statusEl = document.getElementById('status')
+  let streak = 0
+  let bestStreak = 0
+  let roundNum = 1
+  let lastMoves = []
+  let extraBox = document.getElementById('extraBox')
+  extraBox.style.marginTop = '14px'
+  extraBox.style.width = '310px'
+  extraBox.style.maxWidth = '88vw'
+  extraBox.style.background = '#1c1c33'
+  extraBox.style.border = '2px solid #2e2e5c'
+  extraBox.style.borderRadius = '14px'
+  extraBox.style.padding = '12px'
+  extraBox.style.textAlign = 'center'
+  let oldAfter = afterMove
+  let oldNew = newGame
+  let oldBot = botMove
+  function drawExtra() {
+   let log = ''
+   for (let i = 0; i < lastMoves.length; i++) {
+    log += lastMoves[i] + ' '
+   }
+   if (log === '') log = 'no moves yet'
+   extraBox.innerHTML = ''
+   let t = document.createElement('div')
+   t.textContent = 'ROUND ' + roundNum + ' • STREAK ' + streak + ' • BEST ' + bestStreak
+   t.style.fontSize = '13px'
+   t.style.color = '#ffe600'
+   t.style.fontWeight = '900'
+   t.style.letterSpacing = '1px'
+   let l = document.createElement('div')
+   l.textContent = 'LAST: ' + log
+   l.style.fontSize = '12px'
+   l.style.color = '#9aa0ff'
+   l.style.marginTop = '7px'
+   let b = document.createElement('button')
+   b.textContent = 'UNDO LAST MOVE'
+   b.style.marginTop = '10px'
+   b.style.background = 'transparent'
+   b.style.border = '2px solid #2e2e5c'
+   b.style.color = '#fff'
+   b.style.padding = '8px 14px'
+   b.style.borderRadius = '999px'
+   b.style.fontFamily = 'inherit'
+   b.style.cursor = 'pointer'
+   b.onclick = () => {
+    if (over) return
+    if (board.filter(v => v !== '').length === 0) return
+    let idx = -1
+    for (let i = 8; i >= 0; i--) {
+     if (board[i] !== '') {
+      idx = i
+      break
+     }
+    }
+    if (idx === -1) return
+    board[idx] = ''
+    if (lastMoves.length) lastMoves.pop()
+    let idx2 = -1
+    for (let i = 8; i >= 0; i--) {
+     if (board[i] !== '') {
+      idx2 = i
+      break
+     }
+    }
+    if (idx2 !== -1) {
+     board[idx2] = ''
+     if (lastMoves.length) lastMoves.pop()
+    }
+    statusEl.textContent = 'undid it, your move'
+    buildBoard()
+    drawExtra()
+   }
+   extraBox.appendChild(t)
+   extraBox.appendChild(l)
+   extraBox.appendChild(b)
+  }
+  afterMove = function() {
+   let beforeYou = you
+   let beforeBot = bot
+   let beforeTies = ties
+   oldAfter()
+   let moved = board.filter(v => v !== '').length
+   if (you > beforeYou) {
+    streak++
+    if (streak > bestStreak) bestStreak = streak
+    lastMoves.push('W')
+    if (streak >= 2) statusEl.textContent = 'you won?? rigged • STREAK ' + streak
+    if (you + bot + ties >= 5) {
+     setTimeout(() => {
+      statusEl.textContent = 'best of 5 done, new series'
+     }, 900)
+    }
+   }
+   if (bot > beforeBot) {
+    streak = 0
+    lastMoves.push('L')
+   }
+   if (ties > beforeTies) {
+    lastMoves.push('T')
+   }
+   if (lastMoves.length > 5) lastMoves.shift()
+   drawExtra()
+  }
+  newGame = function() {
+   oldNew()
+   roundNum++
+   drawExtra()
+  }
+  document.getElementById('resetBtn').onclick = () => newGame()
+  document.getElementById('modeBtn').onclick = (e) => {
+   botStarts = !botStarts
+   e.target.textContent = 'BOT STARTS: ' + (botStarts ? 'ON' : 'OFF')
+   e.target.classList.toggle('on', botStarts)
+   newGame()
+  }
+  drawExtra()
+
+  function buildBoard() {
+   boardEl.innerHTML = ''
+   for (let i = 0; i < 9; i++) {
+    let b = document.createElement('button')
+    b.className = 'cell'
+    b.textContent = board[i]
+    if (board[i] == 'X') b.classList.add('x')
+    if (board[i] == 'O') b.classList.add('o')
+    b.disabled = over || board[i] !== ''
+    b.onclick = () => {
+     if (over || board[i] !== '') return
+     board[i] = 'X'
+     afterMove()
+    }
+    boardEl.appendChild(b)
+   }
+  }
+
+  function wins(p) {
+   let w = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+   for (let i=0; i < w.length; i++) {
+    if (board[w[i][0]] === p && board[w[i][1]] === p && board[w[i][2]] === p) return w[i]
+   }
+   return null
+  }
+
+  function afterMove() {
+   let xw = wins('X')
+   let ow = wins('O')
+   if (xw) {
+    over = true
+    you++
+    statusEl.textContent = 'you won?? rigged'
+    markWin(xw)
+    updateScore()
+    buildBoard()
+    return
+   }
+   if (ow) {
+    over = true
+    bot++
+    statusEl.textContent = 'bot won. run it back'
+    markWin(ow)
+    updateScore()
+    buildBoard()
+    return
+   }
+   if (!board.includes('')) {
+    over = true
+    ties++
+    statusEl.textContent = 'tie. boring'
+    updateScore()
+    buildBoard()
+    return
+   }
+   let xCount = board.filter(v => v === 'X').length
+   let oCount = board.filter(v => v === 'O').length
+   let botTurn = botStarts ? xCount === oCount : xCount > oCount
+   if (botTurn && !over) {
+    statusEl.textContent = 'bot thinking...'
+    setTimeout(botMove, 380)
+   } else {
+    statusEl.textContent = 'your move, X'
+   }
+   buildBoard()
+  }
+
+  function markWin(line) {
+   let cells = boardEl.querySelectorAll('.cell')
+   for (let i = 0; i < line.length; i++) {
+    cells[line[i]].classList.add('win')
+   }
+  }
+
+  function updateScore() {
+   document.getElementById('youScore').textContent = you
+   document.getElementById('botScore').textContent = bot
+   document.getElementById('tieScore').textContent = ties
+  }
+
+  function findBest(p) {
+   let w = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
+   for (let i = 0; i < w.length; i++) {
+    let a = board[w[i][0]], b = board[w[i][1]], c = board[w[i][2]]
+    if (a === p && b === p && c === '') return w[i][2]
+    if (a === p && c === p && b === '') return w[i][1]
+    if (b === p && c === p && a === '') return w[i][0]
+   }
+   return -1
+  }
+
+  function botMove() {
+   if (over) return
+   let move = -1
+   if (hard) {
+    move = findBest('O')
+    if (move === -1) move = findBest('X')
+    if (move === -1 && board[4] === '') move = 4
+    if (move === -1) {
+     let corners = [0,2,6,8].filter(i => board[i] === '')
+     if (corners.length) move = corners[Math.floor(Math.random() * corners.length)]
+    }
+   } else {
+    let empties = []
+    for (let i = 0; i < 9; i++) if (board[i] === '') empties.push(i)
+    if (Math.random() < 0.4) move = findBest('X')
+    if (move === -1) move = empties[Math.floor(Math.random() * empties.length)]
+   }
+   if (move !== -1) board[move] = 'O'
+   afterMove()
+  }
+
+  function newGame() {
+   board = ['','','','','','','','','']
+   over = false
+   statusEl.textContent = botStarts ? 'bot starts...' : 'your move, X'
+   buildBoard()
+   if (botStarts) {
+    setTimeout(botMove, 420)
+   }
+  }
+
+  document.getElementById('resetBtn').onclick = () => newGame()
+  document.getElementById('modeBtn').onclick = (e) => {
+   botStarts = !botStarts
+   e.target.textContent = 'BOT STARTS: ' + (botStarts ? 'ON' : 'OFF')
+   e.target.classList.toggle('on', botStarts)
+   newGame()
+  }
+  document.getElementById('easyBtn').onclick = (e) => {
+   hard = false
+   e.target.classList.add('on')
+   document.getElementById('hardBtn').classList.remove('on')
+  }
+  document.getElementById('hardBtn').onclick = (e) => {
+   hard = true
+   e.target.classList.add('on')
+   document.getElementById('easyBtn').classList.remove('on')
+  }
+
+  buildBoard()
+ </script>
+</body>
+</html>
